@@ -174,7 +174,7 @@
         <tr><th>Tipo</th><th>Come funziona</th></tr>
         <tr><td><b>Tabella A a tempo</b></td><td>Una sola fase. Classifica per <b>penalità, poi tempo</b>. Penalità per il tempo concesso superato: 1 punto ogni 4 secondi iniziati. Tempo limite = 2 × tempo concesso.</td></tr>
         <tr><td><b>Tabella A con barrage</b></td><td>Come la precedente, più il <b>barrage</b>: un secondo percorso (fase 2) per i cavalieri che lo corrono. La classifica finale mette prima chi ha corso il barrage.</td></tr>
-        <tr><td><b>Due fasi</b></td><td>Due fasi <b>consecutive</b>: il cavaliere non si ferma tra la 1ª e la 2ª fase. Con la linea intermedia come arrivo della 1ª fase, se la 1ª fase è netta la 2ª parte subito. Classifica finale: penalità sommate, poi tempo della 2ª fase.</td></tr>
+        <tr><td><b>Due fasi</b></td><td>Due fasi <b>consecutive</b>: il cavaliere non si ferma tra la 1ª e la 2ª fase. Con la linea intermedia come arrivo della 1ª fase la 2ª parte subito (di serie anche con penalità in 1ª fase; vedi «Due fasi consecutive»). Classifica finale: penalità sommate, poi tempo della 2ª fase.</td></tr>
         <tr><td><b>Tabella C (errori in secondi)</b></td><td>Gli errori si pagano in <b>secondi aggiunti</b> al tempo (abbattimento +4 s). Nessuna penalità per il tempo concesso e nessun tempo limite. Classifica per <b>tempo totale</b> (con i secondi di penalità).</td></tr>
         <tr><td><b>Tabella A senza cronometro</b></td><td>Classifica per <b>sole penalità</b>: il tempo non decide la posizione e i pari penalità condividono la posizione. Le penalità per il tempo concesso restano attive se hai un tempo concesso: per escluderle metti <i>Penalità per il superamento del tempo concesso → Nessuna</i> nel regolamento.</td></tr>
       </table>
@@ -275,8 +275,9 @@
       <p>Nel tipo <b>Due fasi</b> imposta nella scheda Gara la <b>linea intermedia (arrivo 1ª fase)</b>, diversa da partenza e arrivo, e la lunghezza della 2ª fase per il suo tempo concesso. Al passaggio sull'intermedia:</p>
       <ul>
         <li><b>1ª fase netta</b> (0 punti di penalità, né eliminato né ritirato; i secondi aggiunti non contano): la 1ª fase si chiude con il suo tempo e parte subito la 2ª, dallo stesso istante, con un <b>doppio beep</b>. Il pannello mostra «2ª fase» e il risultato della 1ª.</li>
-        <li><b>1ª fase con penalità</b> (o eliminazione/ritiro): il turno finisce lì, con il risultato della 1ª fase.</li>
+        <li><b>1ª fase con penalità</b>: con <b>Due fasi speciale</b> acceso (di serie) la 2ª fase parte comunque; con l'opzione spenta (formula <b>due fasi normale</b>, in cui continua solo chi è netto) il turno finisce lì, con il risultato della 1ª fase. L'<b>eliminazione</b> o il <b>ritiro</b> in 1ª fase fermano sempre il turno.</li>
       </ul>
+      <p>Di serie la variante <b>Due fasi</b> ha acceso, nel regolamento, <b>«Due fasi speciale: la 2ª fase parte anche con penalità in 1ª»</b> (insieme a <i>Fasi consecutive</i>): all'intermedia la 2ª fase parte sempre, con le penalità della 1ª già registrate e sommate nella classifica finale; si ferma lì solo chi è <b>eliminato o ritirato</b> in 1ª fase. Se il programma della gara prevede la <b>due fasi normale</b> (chi ha penalità in 1ª fase viene fermato dalla campana), spegni quell'interruttore. Un dispositivo con un regolamento già salvato mantiene le sue impostazioni: va acceso a mano oppure si usa «Ripristina predefiniti».</p>
       <p><b>Classifica finale a due fasi</b>: prima chi ha corso la 2ª fase (penalità delle due fasi sommate, poi tempo della 2ª fase; l'eliminazione in una fase elimina il cavaliere), poi gli altri secondo la 1ª fase. Nella classifica compare il dettaglio «(1ª fase + 2ª fase)».</p>
       <p>Se spegni <b>Fasi consecutive</b> nel regolamento, le due fasi si corrono come turni separati: riselezioni il cavaliere scegliendo la fase 2.</p>
       <div class="note">Con gli altri tipi di gara la linea intermedia registra solo il <b>tempo intermedio</b>, che compare nel pannello, nella vista pubblica e nel CSV.</div>
@@ -328,6 +329,8 @@
       <table>
         <tr><th>Tasto</th><th>Cosa fa</th></tr>
         <tr><td><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd></td><td>Passaggio manuale sulle linee <b>1, 2, 3, 4</b>: equivalgono al tocco sul numero della linea (la cella lampeggia). Nelle gare servono, per esempio, per far partire e arrivare il tempo se una fotocellula non risponde; funzionano anche con maiuscole bloccate o Maiusc.</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Pulsante <b>Partenza</b> del pannello (solo con le Gare accese): fa partire il turno pronto o in conto alla rovescia. Non fa nulla se il pulsante è disabilitato.</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Pulsante <b>Campana</b> del pannello (solo con le Gare accese): suona la campana e avvia il conto alla rovescia, poi mette in pausa e riprende il turno in corso. Non fa nulla se il pulsante è disabilitato.</td></tr>
         <tr><td><kbd>1</kbd> – <kbd>4</kbd></td><td>Abilitano o disabilitano la linea corrispondente (come il pulsante ✓); compare un avviso di conferma.</td></tr>
       </table>
       <div class="tip">I tasti <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> sono vicini sulla tastiera: sono pensati per toccare una linea dopo l'altra senza guardare. Il passaggio manuale vale anche con la linea disabilitata.</div>

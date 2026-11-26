@@ -3617,20 +3617,37 @@ if ('serviceWorker' in navigator) {
 
 // Scorciatoie da tastiera della console:
 //  - tasti 1–4: abilitano/disabilitano la linea corrispondente, come il pulsante ✓ della linea;
-//  - tasti Z, X, C, V: passaggio manuale sulle linee 1, 2, 3, 4, come il clic sul numero della linea.
+//  - tasti Z, X, C, V: passaggio manuale sulle linee 1, 2, 3, 4, come il clic sul numero della linea;
+//  - con le Gare accese (Equitazione): P = Partenza, B = Campana, come i pulsanti del pannello
+//    (non fanno nulla se il pulsante è disabilitato).
 // Non scattano mentre si scrive in un campo, con un popup aperto o con Ctrl/Alt/Meta premuti;
 // i passaggi usano e.code (posizione del tasto, valido anche con Maiusc/Blocco maiuscole o altre
 // lingue di tastiera) e ignorano la ripetizione automatica, per non generare passaggi doppi.
 const KEY_PASSAGE_LINE = { KeyZ: 1, KeyX: 2, KeyC: 3, KeyV: 4 };
+const KEY_EQ_BUTTON = { KeyP: ['eqStartBtn', 'start'], KeyB: ['eqBellBtn', 'bell'] };
+function eqKeysActive() {
+  return typeof EQ !== 'undefined' && EQ.on && typeof eqDo === 'function' &&
+         (typeof eqDisciplineActive !== 'function' || eqDisciplineActive());
+}
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
-  const passageLine = KEY_PASSAGE_LINE[e.code];
-  if (!passageLine && !/^[1-4]$/.test(e.key)) return;
+  const eqKey = eqKeysActive() ? KEY_EQ_BUTTON[e.code] : null;
+  const passageLine = eqKey ? 0 : KEY_PASSAGE_LINE[e.code];
+  if (!eqKey && !passageLine && !/^[1-4]$/.test(e.key)) return;
   const el = e.target;
   if (el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]')) return;
   const popupOpen = [...document.querySelectorAll('.fullscreen-overlay, .ui-dlg-back')]
     .some(o => getComputedStyle(o).display !== 'none');
   if (popupOpen) return;
+  if (eqKey) {
+    const btn = document.getElementById(eqKey[0]);
+    if (!btn || btn.disabled || btn.offsetParent === null) return;
+    e.preventDefault();
+    eqDo(eqKey[1]);
+    btn.classList.add('key-hit');
+    setTimeout(() => btn.classList.remove('key-hit'), 150);
+    return;
+  }
   if (passageLine) {
     const cell = document.querySelector(`.cp-line-send[data-line="${passageLine}"]`);
     if (!cell) return;

@@ -53,9 +53,10 @@ const EQ_TEXT = {
     mid_line: 'Linea intermedia (arrivo 1ª fase)', none: 'Nessuna', mid: 'Intermedio',
     length2: 'Lunghezza 2ª fase / barrage (m, vuoto = come la 1ª)', ta2_override: 'Tempo concesso 2ª fase / barrage (s, vuoto = calcolato)',
     ta2_calc: 'Tempo concesso 2ª fase / barrage', consec: 'Fasi consecutive: all\'intermedio, se netto, parte subito la 2ª fase',
+    consec_all: 'Due fasi speciale: la 2ª fase parte anche con penalità in 1ª (serve «Fasi consecutive»; si ferma solo chi è eliminato o ritirato)',
     mid_conflict: 'La linea intermedia deve essere diversa da partenza e arrivo: così non viene usata.',
     mid_needed: 'Per le fasi consecutive imposta la linea intermedia (arrivo della 1ª fase) nella scheda Gara.',
-    phase1_res: '1ª fase', mid_hint: 'All\'intermedio (L{0}): se netto parte la 2ª fase',
+    phase1_res: '1ª fase', mid_hint: 'All\'intermedio (L{0}): se netto parte la 2ª fase', mid_hint_all: 'All\'intermedio (L{0}): parte la 2ª fase',
     off_confirm: 'Un percorso è in corso: spegnendo la gara assistita il turno viene annullato (i passaggi restano registrati). Continuare?', rows: 'Passaggi',
   },
   en: {
@@ -91,9 +92,10 @@ const EQ_TEXT = {
     mid_line: 'Intermediate line (phase 1 finish)', none: 'None', mid: 'Intermediate',
     length2: 'Phase 2 / jump-off length (m, empty = same as phase 1)', ta2_override: 'Phase 2 / jump-off time allowed (s, empty = calculated)',
     ta2_calc: 'Phase 2 / jump-off time allowed', consec: 'Consecutive phases: at the intermediate line, if clear, phase 2 starts at once',
+    consec_all: 'Special two-phase: phase 2 starts even with faults in phase 1 (needs "Consecutive phases"; only eliminated or retired riders stop)',
     mid_conflict: 'The intermediate line must differ from start and finish: as it is, it is not used.',
     mid_needed: 'For consecutive phases set the intermediate line (phase 1 finish) in the Competition tab.',
-    phase1_res: 'Phase 1', mid_hint: 'At the intermediate (L{0}): if clear, phase 2 starts',
+    phase1_res: 'Phase 1', mid_hint: 'At the intermediate (L{0}): if clear, phase 2 starts', mid_hint_all: 'At the intermediate (L{0}): phase 2 starts',
     off_confirm: 'A round is in progress: turning assisted mode off cancels it (the passages stay recorded). Continue?', rows: 'Passages',
   },
 };
@@ -516,7 +518,7 @@ function eqPhaseInfo(r) {
   }
   if (r.mid) parts.push(`${eqT('mid')} ${eqSec(r.mid)} ${eqT('sec_short')}`);
   const mid = EQ.cfg?.course?.mid;
-  if (v?.final === 2 && v.consec && mid && r.phase === 1 && ['ready', 'countdown', 'running', 'paused'].includes(r.st)) parts.push(eqT('mid_hint', mid));
+  if (v?.final === 2 && v.consec && mid && r.phase === 1 && ['ready', 'countdown', 'running', 'paused'].includes(r.st)) parts.push(eqT(v.consecAll ? 'mid_hint_all' : 'mid_hint', mid));
   return parts.join(' · ');
 }
 
@@ -832,7 +834,7 @@ function eqRenderSettings() {
     eqField(eqT('tl_factor'), num(`${p}.tl`, v.tl, 0.5)) +
     eqField(eqT('rank_mode'), opt(`${p}.rank`, v.rank, [eqT('rank0'), eqT('rank1'), eqT('rank2')])) +
     eqField(eqT('final_mode'), `<select onchange="eqSet('${p}.final', Number(this.value)); eqRenderSettings();">${[eqT('final0'), eqT('final1'), eqT('final2')].map((lab, i) => `<option value="${i}" ${v.final === i ? 'selected' : ''}>${lab}</option>`).join('')}</select>`) +
-    (v.final === 2 ? eqField(eqT('consec'), chk(`${p}.consec`, v.consec)) : '') +
+    (v.final === 2 ? eqField(eqT('consec'), chk(`${p}.consec`, v.consec)) + eqField(eqT('consec_all'), chk(`${p}.consecAll`, v.consecAll)) : '') +
     `<div class="card-title" style="margin-top:12px;">${eqT('faults_list')}</div>
      <div class="eq-fault-table-wrap"><table class="eq-fault-table"><thead><tr><th>${eqT('f_label')}</th><th>${eqT('f_pts')}</th><th>${eqT('f_sec')}</th><th>${eqT('f_group')}</th><th>${eqT('f_elimAt')}</th><th>${eqT('f_elim')}</th><th></th></tr></thead><tbody>
      ${v.faults.map((f, k) => `<tr>
@@ -906,7 +908,7 @@ function eqViewInit() {
   const lab = document.getElementById('eqViewRowsLabel');
   if (lab) lab.textContent = eqT('view_rows');
   const head = document.getElementById('eqViewRankHead');
-  if (head) head.innerHTML = [eqT('pos'), '#', eqT('rider'), eqT('time'), eqT('total')].map(h => `<th>${eqEsc(h)}</th>`).join('');
+  if (head) head.innerHTML = ['#', eqT('rider'), eqT('time'), eqT('total')].map(h => `<th>${eqEsc(h)}</th>`).join('');
   EQ.listeners.push(eqRenderView);
   eqTickers.push(eqTickView);
   eqLoad();
@@ -942,7 +944,7 @@ function eqRenderView() {
   if (body) {
     const fm = v?.final || 0;
     const rows = eqRanking(fm && EQ.rounds.some(x => x.phase === 2 && eqDone(x)) ? 'final' : 1).slice(0, 15);
-    body.innerHTML = rows.map(e => `<tr class="${e.r.id === r?.id ? 'eq-view-cur' : ''}"><td>${e.pos ?? ''}</td><td>${e.r.comp}</td>
+    body.innerHTML = rows.map(e => `<tr class="${e.r.id === r?.id ? 'eq-view-cur' : ''}"><td>${e.r.comp}</td>
       <td class="eq-name">${eqEsc(eqRiderName(e.r.comp))}</td><td>${e.r.elim || e.r.ret ? '' : eqSec(e.r.t)}</td>
       <td><b>${e.r.elim || e.r.ret ? eqEsc(e.r.ret ? eqT('ret_short') : eqT('elim_short')) : eqPts(e.r.pts)}</b></td></tr>`).join('');
   }

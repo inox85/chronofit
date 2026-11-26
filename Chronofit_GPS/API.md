@@ -310,7 +310,7 @@ Turno del cavaliere, campana, penalità e classifica, calcolati dal dispositivo 
 - tempo = cronometrato (senza le interruzioni) + correzioni in secondi, troncato al centesimo; oppure il tempo corretto dal giudice (`time`);
 - penalità tempo = intervalli di `every` s oltre il tempo concesso (iniziati se `commenced`, altrimenti completi) × `amount`, in punti (`mode` 1) o in secondi aggiunti al tempo (`mode` 2);
 - tempo concesso = `ta` se impostato, altrimenti lunghezza / velocità arrotondato al secondo superiore; tempo limite = concesso × `tl`. La 2ª fase o il barrage usano `ta2` / `length2`, se impostati;
-- linea intermedia (`course.mid`): con una variante a due fasi consecutive (`final` 2, `consec`) è l'arrivo della 1ª fase. Se il cavaliere è netto (0 penalità, non eliminato né ritirato) la 1ª fase si chiude confermata e parte subito, da quell'istante, un nuovo turno della 2ª fase; altrimenti il turno finisce lì. Con le altre varianti registra solo il tempo intermedio del turno (`mid`). Il dispositivo arma con il cavaliere anche la linea intermedia.
+- linea intermedia (`course.mid`): con una variante a due fasi consecutive (`final` 2, `consec`) è l'arrivo della 1ª fase. Se il cavaliere è netto (0 penalità, non eliminato né ritirato) la 1ª fase si chiude confermata e parte subito, da quell'istante, un nuovo turno della 2ª fase; altrimenti il turno finisce lì (due fasi normale). Con `consecAll` attivo (due fasi speciale) la 2ª fase parte anche con penalità in 1ª, e il turno finisce lì solo se il cavaliere è eliminato o ritirato. Con le altre varianti registra solo il tempo intermedio del turno (`mid`). Il dispositivo arma con il cavaliere anche la linea intermedia.
 
 Messaggi WebSocket: `{ "t": 20, "rev": 12, "cur": {…turno…} }` (`TYPE_EQ_UPDATE`) a ogni cambiamento e ogni secondo durante conto alla rovescia e percorso; `{ "t": 21 }` (`TYPE_EQ_CONFIG`) quando cambia il regolamento. Quando `rev` cambia le pagine ricaricano `GET /eq`.
 
@@ -348,14 +348,14 @@ Regolamento e dati della gara (salvati in NVS, chiave `eq_cfg`). Con `reset=1` r
 { "v": 1,
   "variants": [ { "name": "Tabella A a tempo", "cd": 45, "auto": true, "warn": true,
                   "tp": { "mode": 1, "every": 4, "amount": 1, "commenced": true }, "tl": 2,
-                  "rank": 0, "final": 0, "consec": false,
+                  "rank": 0, "final": 0, "consec": false, "consecAll": false,
                   "faults": [ { "label": "Abbattimento", "pts": 4, "sec": 0, "group": 0, "elimAt": 0, "elim": false } ] } ],
   "course": { "variant": 0, "start": 1, "finish": 2, "length": 350, "speed": 350, "ta": 0, "phase": 1, "mid": 0, "length2": 0, "ta2": 0 } }
 ```
 
 - `cd`: secondi di conto alla rovescia (`0` = niente), `auto`: partenza automatica allo zero, `warn`: beep negli ultimi 5 s;
 - `tp.mode`: `0` nessuna penalità tempo, `1` in punti, `2` in secondi; `tl`: tempo limite come multiplo del concesso (`0` = nessuno);
-- `rank`: `0` punti poi tempo, `1` solo tempo, `2` solo punti; `final`: `0` percorso unico, `1` con barrage, `2` due fasi; `consec`: due fasi consecutive (servono la linea intermedia);
+- `rank`: `0` punti poi tempo, `1` solo tempo, `2` solo punti; `final`: `0` percorso unico, `1` con barrage, `2` due fasi; `consec`: due fasi consecutive (servono la linea intermedia); `consecAll`: con `consec`, la 2ª fase parte anche con penalità in 1ª (due fasi speciale; `false` se assente, acceso nella variante predefinita «Due fasi»);
 - `faults` (max 8): `group` + `elimAt` = eliminazione al numero di errori del gruppo; `elim` = eliminazione immediata;
 - `course`: variante in uso, linee di partenza e arrivo, lunghezza (m), velocità (m/min), tempo concesso fisso (ms, `0` = calcolato), fase predefinita, linea intermedia (`mid`, `0` = nessuna, diversa da partenza e arrivo), lunghezza e tempo concesso fisso della 2ª fase/barrage (`length2`, `ta2`, `0` = come la 1ª fase / calcolato).
 

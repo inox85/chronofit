@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronofit-v32';
+const CACHE_NAME = 'chronofit-v33';
 
 const STATIC_ASSETS = [
   '/index.html',

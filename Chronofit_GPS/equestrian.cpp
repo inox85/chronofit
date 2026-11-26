@@ -51,6 +51,7 @@ struct EqVariant {
   uint8_t  rank;         // classifica: 0 punti poi tempo, 1 tempo totale, 2 solo punti
   uint8_t  finalMode;    // 0 una fase, 1 con barrage, 2 due fasi
   bool     consecutive;  // due fasi consecutive: all'intermedio, se netto, parte subito la 2ª fase
+  bool     consecutiveAll; // due fasi speciale: la 2ª fase parte anche con penalità in 1ª (non per eliminati/ritirati)
   uint8_t  nFaults;
   EqFault  f[EQ_MAX_FAULTS];
 };
@@ -170,6 +171,7 @@ static void loadDefaults() {
   tableA(s_var[1], "Tabella A con barrage", 0, 1);
   tableA(s_var[2], "Due fasi", 0, 2);
   s_var[2].consecutive = true;
+  s_var[2].consecutiveAll = true;   // due fasi speciale: la 2ª fase parte per tutti (si spegne per la due fasi normale)
   EqVariant &c = s_var[3];
   memset(&c, 0, sizeof(c));
   strlcpy(c.name, "Tabella C (errori in secondi)", sizeof(c.name));
@@ -205,6 +207,7 @@ static void cfgToJson(JsonDocument &doc) {
     o["rank"] = v.rank;
     o["final"] = v.finalMode;
     o["consec"] = v.consecutive;
+    o["consecAll"] = v.consecutiveAll;
     JsonArray fa = o["faults"].to<JsonArray>();
     for (int k = 0; k < v.nFaults; k++) {
       const EqFault &f = v.f[k];
@@ -254,6 +257,7 @@ static bool cfgFromJson(JsonVariantConst doc) {
     v.rank = constrain((int)(o["rank"] | 0), 0, 2);
     v.finalMode = constrain((int)(o["final"] | 0), 0, 2);
     v.consecutive = o["consec"] | false;
+    v.consecutiveAll = o["consecAll"] | false;
     JsonArrayConst fa = o["faults"];
     for (JsonObjectConst fo : fa) {
       if (v.nFaults >= EQ_MAX_FAULTS) break;
@@ -619,13 +623,16 @@ static const char *cmdBell() {
 
 // Linea intermedia. Due fasi consecutive: è l'arrivo della 1ª fase; se il
 // cavaliere è netto parte subito la 2ª fase da quell'istante, altrimenti il
-// turno finisce lì. Negli altri casi registra solo il tempo intermedio.
+// turno finisce lì (due fasi normale). Con consecutiveAll (due fasi speciale) la 2ª fase
+// parte anche con penalità in 1ª: si ferma solo chi è eliminato o ritirato. Negli altri
+// casi registra solo il tempo intermedio.
 static void onMidLine(EqRound &r, uint64_t tUs) {
   const EqVariant &v = s_var[r.variant < s_nVar ? r.variant : 0];
   if (v.finalMode == 2 && v.consecutive && r.phase == 1) {
     finishRound(r, tUs);                          // fine della 1ª fase
     EqResult res = computeResult(r, tUs);
-    if (res.elim || res.retired || res.totalX100 != 0) return;   // non netto: si ferma qui
+    if (res.elim || res.retired) return;          // eliminato o ritirato: si ferma qui
+    if (res.totalX100 != 0 && !v.consecutiveAll) return;   // non netto (due fasi normale): si ferma qui
     r.state = EQ_CONFIRMED;
     EqRound *p2 = newRound(r.comp, 2);
     if (!p2) return;

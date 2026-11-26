@@ -514,7 +514,7 @@ hr {
 }
 .cp-line-send:hover  { filter: brightness(0.88); }
 .cp-line-send:active { filter: brightness(0.75); }
-.cp-line-send.key-hit { filter: brightness(0.75); }   /* lampeggio al passaggio da tastiera (Z X C V) */
+.cp-line-send.key-hit, .eq-btn.key-hit { filter: brightness(0.75); }   /* lampeggio al passaggio da tastiera (Z X C V) e ai pulsanti Gare (P, B) */
 
 /* ── Colonna Tipo (due righe: nome dispositivo + auto/manuale) ──────────── */
 .cp-tipo-cell,
@@ -2492,8 +2492,8 @@ input:checked + .slider:before {
 .eq-view-total b { color: var(--primary-color); }
 .eq-view-pos { font-size: calc(4.5 * var(--zvh, 1vh)); font-weight: bold; }
 .eq-view-rank { width: 100%; max-width: 1100px; margin: 0 auto; border-collapse: collapse; font-size: calc(2.6 * var(--zvh, 1vh)); }
-.eq-view-rank th:nth-child(-n+2), .eq-view-rank td:nth-child(-n+2) { width: 1%; white-space: nowrap; padding-right: 24px; }
-.eq-view-rank th:nth-child(n+4), .eq-view-rank td:nth-child(n+4) { text-align: right; width: 1%; white-space: nowrap; padding-left: 32px; }
+.eq-view-rank th:nth-child(1), .eq-view-rank td:nth-child(1) { width: 1%; white-space: nowrap; padding-right: 24px; }
+.eq-view-rank th:nth-child(n+3), .eq-view-rank td:nth-child(n+3) { text-align: right; width: 1%; white-space: nowrap; padding-left: 32px; }
 .eq-view-rank th { background: #333; color: #fff; padding: 4px 8px; text-align: left; font-size: inherit; }
 .eq-view-rank td { font-size: inherit; }
 .eq-view-rank td { padding: 3px 8px; border-bottom: 1px solid #eee; }

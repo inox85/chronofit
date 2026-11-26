@@ -1,7 +1,7 @@
 // Stati sincronizzazione orologio
 //#define VER2
 
-#define FW_VERSION "MR1.9.3"
+#define FW_VERSION "MR1.10.0"
 #define DEV_NAME    "ChronofitMainCellRF"
 #define HW_NAME      "HW Chronofit BLE + NRF24"
 

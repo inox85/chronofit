@@ -475,3 +475,10 @@ Software/ChronofitViewer/publish/ChronofitViewer.exe
 License/license_secret.txt
 **/license_secret.h
 chronofit_equestrian/**/license_secret.h
+
+# Chronofit Lite: segreto di licenza e output di compilazione
+chronofit_lite/**/license_secret.h
+chronofit_lite/**/build/
+chronofit_equestrian/Firmware/Chronofit_Main_Cell_RF/build/esp32.esp32.esp32/Chronofit_Main_Cell_RF.ino.map
+*.elf
+*.map
